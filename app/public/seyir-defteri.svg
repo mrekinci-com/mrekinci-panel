@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Seyir Defteri</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#16325c"/>
+      <stop offset="1" stop-color="#0a1a33"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f6d27a"/>
+      <stop offset="1" stop-color="#d9a53c"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="56" fill="url(#bg)"/>
+  <!-- compass ring with tick marks -->
+  <circle cx="128" cy="128" r="84" fill="none" stroke="url(#gold)" stroke-width="6"/>
+  <circle cx="128" cy="128" r="70" fill="none" stroke="#f6d27a" stroke-opacity="0.25" stroke-width="2"/>
+  <g stroke="#f6d27a" stroke-width="4" stroke-linecap="round">
+    <line x1="128" y1="44" x2="128" y2="56"/>
+    <line x1="128" y1="200" x2="128" y2="212"/>
+    <line x1="44" y1="128" x2="56" y2="128"/>
+    <line x1="200" y1="128" x2="212" y2="128"/>
+  </g>
+  <!-- compass needle -->
+  <polygon points="128,62 140,128 128,122 116,128" fill="url(#gold)"/>
+  <polygon points="128,194 140,128 128,134 116,128" fill="#f6d27a" fill-opacity="0.35"/>
+  <!-- rising price line across the compass -->
+  <polyline points="58,170 92,150 116,160 148,118 172,128 202,86"
+            fill="none" stroke="#4fd1a5" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <polygon points="202,86 184,88 200,102" fill="#4fd1a5"/>
+  <circle cx="128" cy="128" r="7" fill="#0a1a33" stroke="url(#gold)" stroke-width="4"/>
+</svg>

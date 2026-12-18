@@ -1,0 +1,44 @@
+name: Install test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  linux:
+    # Same installer that runs inside WSL2 (Ubuntu) on Windows.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install (non-interactive)
+        run: |
+          PANEL_PASSWORD="$(head -c 18 /dev/urandom | base64 | tr -d '/+=')"
+          echo "::add-mask::$PANEL_PASSWORD"
+          echo "PANEL_PASSWORD=$PANEL_PASSWORD" >> "$GITHUB_ENV"
+          echo "PANEL_EMAIL=ci@example.com" >> "$GITHUB_ENV"
+          PANEL_EMAIL=ci@example.com PANEL_PASSWORD="$PANEL_PASSWORD" bash host/install.sh --ci
+      - name: Check like a user (login, terminal, tmux session, tududi command)
+        run: python3 ci/check.py
+      - name: Install again keeps the account (idempotent)
+        run: bash host/install.sh --ci && python3 ci/check.py
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker logs mrekinci-panel 2>&1 | tail -80 || true
+          cat ~/.local/share/mrekinci-panel/ttyd.log || true
+
+  windows-scripts:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: PowerShell 5.1 parses every script
+        shell: powershell
+        run: |
+          Get-ChildItem windows -Filter *.ps1 | ForEach-Object {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count) { $errors | Format-List; throw "Syntax error in $($_.Name)" }
+            Write-Output "OK $($_.Name)"
+          }

@@ -1,0 +1,24 @@
+# The panel app (Tududi with the Claude terminal), same image and settings as the live server.
+# Started by host/start.sh, which exports PANEL_CONFIG_DIR, PANEL_DATA_DIR, PANEL_UID, PANEL_GID, PANEL_PORT.
+services:
+  tududi:
+    image: mrekinci-panel:local
+    container_name: mrekinci-panel
+    restart: unless-stopped
+    env_file:
+      - ${PANEL_CONFIG_DIR}/panel.env
+    environment:
+      PORT: "9292"
+      PUID: "${PANEL_UID}"
+      PGID: "${PANEL_GID}"
+      TUDUDI_INTERNAL_SSL_ENABLED: "false"
+      CLAUDE_TERMINAL_SOCKET: /claude-terminal/ttyd.sock
+      CLAUDE_TERMINAL_UPLOAD_DIR: /claude-uploads
+      CLAUDE_TERMINAL_UPLOAD_HOST_DIR: ${PANEL_DATA_DIR}/uploads
+    volumes:
+      - ${PANEL_DATA_DIR}/db:/app/backend/db
+      - ${PANEL_DATA_DIR}/app-uploads:/app/backend/uploads
+      - ${PANEL_DATA_DIR}/sock:/claude-terminal
+      - ${PANEL_DATA_DIR}/uploads:/claude-uploads
+    ports:
+      - "127.0.0.1:${PANEL_PORT:-9292}:9292"
