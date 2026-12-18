@@ -190,7 +190,11 @@ PROFILE
 # 7. Claude Code and Codex (same tools as the live server) ----------------------------------
 if [ "$cli" = yes ]; then
     step "Claude Code"
-    command -v claude >/dev/null || [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash
+    command -v claude >/dev/null || [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash || true
+    if ! command -v claude >/dev/null && [ ! -x "$HOME/.local/bin/claude" ]; then
+        say "UYARI: Claude Code kurulamadı. Ubuntu penceresinde tekrar deneyin: curl -fsSL https://claude.ai/install.sh | bash"
+        say "WARNING: Claude Code could not be installed. Retry in an Ubuntu window with the command above."
+    fi
     step "Codex"
     if ! command -v codex >/dev/null; then
         if ! command -v npm >/dev/null; then

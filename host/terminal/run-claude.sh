@@ -13,6 +13,15 @@ if [[ ! -s "$idfile" ]]; then
 fi
 id="$(cat "$idfile")"
 while true; do
+  if ! command -v claude >/dev/null 2>&1; then
+    # Clear guidance instead of a 'command not found' loop; starts by itself once installed.
+    echo
+    echo "Claude Code bu bilgisayarda kurulu değil / Claude Code is not installed."
+    echo "Ubuntu penceresinde (Windows: Başlat > Ubuntu) şunu çalıştırın / Run in an Ubuntu window:"
+    echo "  curl -fsSL https://claude.ai/install.sh | bash"
+    echo "Kurulunca Claude burada kendiliğinden açılır / Claude starts here by itself once installed."
+    while ! command -v claude >/dev/null 2>&1; do sleep 5; hash -r; done
+  fi
   if compgen -G "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects/*/$id.jsonl" > /dev/null; then
     claude --resume "$id" --append-system-prompt "$CLAUDE_TERMINAL_PROMPT"
   else
