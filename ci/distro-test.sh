@@ -34,14 +34,15 @@ status="$(ex $c /opt/panel/bin/status.sh)"; echo "$status"
 for k in health=ok prepared=yes account=yes claude=yes codex=yes; do grep -qx "$k" <<<"$status" || fail "status $k"; done
 
 step "user-level checks"
-docker cp "$here/check.py" $c:/tmp/check.py
-ex -u panel -e HOME=/home/panel -e PANEL_EMAIL=ci@example.com -e PANEL_PASSWORD="$pass" $c python3 /tmp/check.py || fail check
+# /var/tmp survives the restart test (/tmp is cleared).
+docker cp "$here/check.py" $c:/var/tmp/check.py
+ex -u panel -e HOME=/home/panel -e PANEL_EMAIL=ci@example.com -e PANEL_PASSWORD="$pass" $c python3 /var/tmp/check.py || fail check
 
 step "restart (services come back by themselves)"
 docker restart $c >/dev/null
 for _ in $(seq 1 90); do ex $c curl -fsS http://127.0.0.1:9292/api/health >/dev/null 2>&1 && break; sleep 1; done
 ex $c curl -fsS http://127.0.0.1:9292/api/health >/dev/null || fail "not back after restart"
-ex -u panel -e HOME=/home/panel -e PANEL_EMAIL=ci@example.com -e PANEL_PASSWORD="$pass" $c python3 /tmp/check.py || fail "check after restart"
+ex -u panel -e HOME=/home/panel -e PANEL_EMAIL=ci@example.com -e PANEL_PASSWORD="$pass" $c python3 /var/tmp/check.py || fail "check after restart"
 
 step "update from an older version (Panel.exe's bootstrap)"
 ex $c sh -c 'echo 0.0.1 > /opt/panel/VERSION'
@@ -53,7 +54,7 @@ status="$(ex $c /opt/panel/bin/status.sh)"; echo "$status"
 grep -qx "version=$(cat "$here/../VERSION")" <<<"$status" || fail "version after update"
 for k in health=ok account=yes claude=yes; do grep -qx "$k" <<<"$status" || fail "status $k after update"; done
 ex -u panel $c tmux has-session -t claude-ana || fail "terminal session lost in update"
-ex -u panel -e HOME=/home/panel -e PANEL_EMAIL=ci@example.com -e PANEL_PASSWORD="$pass" $c python3 /tmp/check.py || fail "check after update"
+ex -u panel -e HOME=/home/panel -e PANEL_EMAIL=ci@example.com -e PANEL_PASSWORD="$pass" $c python3 /var/tmp/check.py || fail "check after update"
 
 docker rm -f $c >/dev/null
 echo; echo "Linux environment: all checks passed."
