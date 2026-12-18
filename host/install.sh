@@ -21,6 +21,8 @@ for arg in "$@"; do
     esac
 done
 step() { printf '\n== %s\n' "$*"; }
+# A Linux command, not a Windows one that WSL puts on PATH from /mnt/c (e.g. a Windows Claude Code or npm).
+linux_cmd() { local p; p="$(command -v "$1" 2>/dev/null)" || return 1; case "$p" in /mnt/*) return 1 ;; esac; }
 
 # 1. Packages and WSL settings ------------------------------------------------------------
 step "Paketler / Packages"
@@ -190,19 +192,19 @@ PROFILE
 # 7. Claude Code and Codex (same tools as the live server) ----------------------------------
 if [ "$cli" = yes ]; then
     step "Claude Code"
-    command -v claude >/dev/null || [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash || true
-    if ! command -v claude >/dev/null && [ ! -x "$HOME/.local/bin/claude" ]; then
+    linux_cmd claude || [ -x "$HOME/.local/bin/claude" ] || curl -fsSL https://claude.ai/install.sh | bash || true
+    if ! linux_cmd claude && [ ! -x "$HOME/.local/bin/claude" ]; then
         say "UYARI: Claude Code kurulamadı. Ubuntu penceresinde tekrar deneyin: curl -fsSL https://claude.ai/install.sh | bash"
         say "WARNING: Claude Code could not be installed. Retry in an Ubuntu window with the command above."
     fi
     step "Codex"
-    if ! command -v codex >/dev/null; then
-        if ! command -v npm >/dev/null; then
+    if ! linux_cmd codex; then
+        if ! linux_cmd npm; then
             export NVM_DIR="$HOME/.nvm"
             [ -s "$NVM_DIR/nvm.sh" ] || curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
             . "$NVM_DIR/nvm.sh"; nvm install --lts >/dev/null; nvm alias default 'lts/*' >/dev/null
         fi
-        npm install -g @openai/codex >/dev/null
+        npm install -g @openai/codex >/dev/null || say "UYARI: Codex kurulamadı / Codex could not be installed: npm install -g @openai/codex"
     fi
 fi
 
