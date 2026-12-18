@@ -1,7 +1,7 @@
 #!/bin/bash
 # Starts the panel like the live server: the app container plus the Claude terminal
 # (ttyd on a private UNIX socket -> terminal/launch.sh -> tmux -> Claude Code).
-#   start.sh            keep running (Windows: Baslat.bat keeps WSL alive); Ctrl+C stops the panel
+#   start.sh            keep running in this window; Ctrl+C stops the panel
 #   start.sh --detach   return once the panel answers (CI, servers)
 set -eu
 . "$(dirname "$0")/common.sh"

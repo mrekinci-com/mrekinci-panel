@@ -1,0 +1,13 @@
+[Unit]
+Description=Panel daily Claude chat backup
+
+ConditionPathExists=/home/panel/.claude/projects
+
+[Service]
+Type=oneshot
+User=panel
+EnvironmentFile=/opt/panel/etc/app.env
+Environment=HOME=/home/panel
+ExecStart=/opt/panel/host/terminal/claude-hesap.sh yedek
+# Keep two weeks of daily copies.
+ExecStartPost=/usr/bin/find /home/panel/backups/claude-chats -mindepth 1 -maxdepth 1 -mtime +14 -exec rm -rf {} +

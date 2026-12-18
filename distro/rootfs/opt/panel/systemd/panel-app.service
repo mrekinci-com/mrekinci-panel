@@ -1,0 +1,16 @@
+[Unit]
+Description=Panel app (Tududi)
+After=network.target
+
+[Service]
+User=panel
+Group=panel
+EnvironmentFile=/opt/panel/etc/app.env
+EnvironmentFile=-/home/panel/.config/mrekinci-panel/panel.env
+WorkingDirectory=/opt/panel/app/backend
+ExecStart=/opt/panel/app/backend/cmd/start.sh
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

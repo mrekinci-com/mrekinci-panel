@@ -1,0 +1,19 @@
+[Unit]
+Description=Panel Claude terminal (ttyd on a private UNIX socket)
+After=network.target
+
+[Service]
+User=panel
+Group=panel
+EnvironmentFile=/opt/panel/etc/app.env
+Environment=HOME=/home/panel
+WorkingDirectory=/home/panel
+ExecStartPre=/bin/rm -f /home/panel/.local/share/mrekinci-panel/sock/ttyd.sock
+ExecStart=/opt/panel/bin/ttyd --interface /home/panel/.local/share/mrekinci-panel/sock/ttyd.sock --writable --url-arg --max-clients 8 -t fontSize=14 -t disableLeaveAlert=true -t titleFixed=Claude /opt/panel/host/terminal/launch.sh
+# Only ttyd stops on restart or update: tmux and the Claude conversations keep running, as on the server.
+KillMode=process
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

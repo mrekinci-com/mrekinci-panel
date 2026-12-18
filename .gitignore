@@ -3,3 +3,7 @@ dist/
 *.sqlite3
 .env
 panel.env
+build/
+windows/Panel/bin/
+windows/Panel/obj/
+__pycache__/

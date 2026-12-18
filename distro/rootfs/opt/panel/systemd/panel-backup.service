@@ -1,0 +1,9 @@
+[Unit]
+Description=Panel hourly database backup
+
+[Service]
+Type=oneshot
+User=panel
+EnvironmentFile=/opt/panel/etc/app.env
+Environment=HOME=/home/panel
+ExecStart=/opt/panel/host/backup.sh

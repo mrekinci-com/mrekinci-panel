@@ -1,0 +1,9 @@
+[Unit]
+Description=Panel daily Claude chat backup
+
+[Timer]
+OnCalendar=*-*-* 03:25:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,4 +1,4 @@
-name: Install test
+name: Linux server install
 
 on:
   push:
@@ -8,7 +8,7 @@ on:
 
 jobs:
   linux:
-    # Same installer that runs inside WSL2 (Ubuntu) on Windows.
+    # host/install.sh on a fresh Ubuntu server (Docker based, like the live server).
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -28,17 +28,3 @@ jobs:
         run: |
           docker logs mrekinci-panel 2>&1 | tail -80 || true
           cat ~/.local/share/mrekinci-panel/ttyd.log || true
-
-  windows-scripts:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: PowerShell 5.1 parses every script
-        shell: powershell
-        run: |
-          Get-ChildItem windows -Filter *.ps1 | ForEach-Object {
-            $tokens = $null; $errors = $null
-            [System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors) | Out-Null
-            if ($errors.Count) { $errors | Format-List; throw "Syntax error in $($_.Name)" }
-            Write-Output "OK $($_.Name)"
-          }

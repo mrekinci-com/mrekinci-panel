@@ -1,0 +1,11 @@
+.git
+.github
+**/node_modules
+app/dist
+app/e2e
+app/screenshots
+windows
+ci
+build
+*.tar
+*.tar.gz
