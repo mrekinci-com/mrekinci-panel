@@ -21,6 +21,7 @@ namespace PanelApp
         readonly object keepAliveGate = new object();
         Process keepAlive;
         SetupForm setup;
+        TerminalAccountForm terminalAccount;
         volatile bool stopping;
         bool ready, starting;
         int failures;
@@ -34,6 +35,7 @@ namespace PanelApp
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(new ToolStripMenuItem(T.TrayRestart, null, (s, e) => Restart()));
             menu.Items.Add(new ToolStripMenuItem(T.TrayCheck, null, (s, e) => ShowSetup()));
+            menu.Items.Add(new ToolStripMenuItem(T.TrayAddTerminal, null, (s, e) => ShowTerminalAccount()));
             menu.Items.Add(new ToolStripMenuItem(T.TrayShell, null, (s, e) => OpenShell()));
             menu.Items.Add(new ToolStripMenuItem(T.TrayLogs, null, (s, e) => OpenUrl(AppInfo.LogDir)));
             menu.Items.Add(new ToolStripSeparator());
@@ -149,6 +151,24 @@ namespace PanelApp
             setup.Activate();
         }
 
+        void ShowTerminalAccount()
+        {
+            if (!ready)
+            {
+                ShowSetup();
+                return;
+            }
+            if (terminalAccount != null && !terminalAccount.IsDisposed)
+            {
+                terminalAccount.Activate();
+                return;
+            }
+            terminalAccount = new TerminalAccountForm();
+            terminalAccount.FormClosed += (s, e) => terminalAccount = null;
+            terminalAccount.Show();
+            terminalAccount.Activate();
+        }
+
         void ActivateSetup()
         {
             if (setup.WindowState == FormWindowState.Minimized) setup.WindowState = FormWindowState.Normal;
@@ -254,6 +274,7 @@ namespace PanelApp
             monitor.Stop();
             icon.Visible = false;
             if (setup != null && !setup.IsDisposed) setup.Close();
+            if (terminalAccount != null && !terminalAccount.IsDisposed) terminalAccount.Dispose();
             Task.Run(() =>
             {
                 lock (keepAliveGate)

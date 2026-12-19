@@ -38,6 +38,16 @@ step "user-level checks"
 docker cp "$here/check.py" $c:/var/tmp/check.py
 ex -u panel -e HOME=/home/panel -e PANEL_EMAIL=ci@example.com -e PANEL_PASSWORD="$pass" $c python3 /var/tmp/check.py || fail check
 
+step "terminal for a second account (own Claude login)"
+pass2="$(head -c 18 /dev/urandom | base64 | tr -d '/+=')"
+docker exec -e P2="$pass2" $c sh -c 'set -a; . /opt/panel/etc/app.env; set +a; cd /opt/panel/app/backend && runuser -u panel -- node scripts/user-create.js second@example.com "$P2"' >/dev/null || fail "second user"
+printf 'second@example.com\nwrong-password-1\n' | docker exec -i $c /opt/panel/bin/enable-terminal.sh shared && fail "wrong password accepted" || [ $? -eq 3 ]
+printf 'second@example.com\n%s\n' "$pass2" | docker exec -i $c /opt/panel/bin/enable-terminal.sh separate || fail "enable terminal"
+ex $c test -d /home/panel/.claude-second || fail "own Claude login folder"
+ex $c grep -q 'ALLOWED_EMAILS=ci@example.com,second@example.com$' /home/panel/.config/mrekinci-panel/panel.env || fail "allow list"
+ex -u panel -e HOME=/home/panel -e PANEL_EMAIL=second@example.com -e PANEL_PASSWORD="$pass2" -e PANEL_SESSION=claude-second $c python3 /var/tmp/check.py || fail "second account check"
+ex -u panel -e HOME=/home/panel -e PANEL_EMAIL=ci@example.com -e PANEL_PASSWORD="$pass" $c python3 /var/tmp/check.py || fail "first account still works"
+
 step "restart (services come back by themselves)"
 docker restart $c >/dev/null
 for _ in $(seq 1 90); do ex $c curl -fsS http://127.0.0.1:9292/api/health >/dev/null 2>&1 && break; sleep 1; done

@@ -106,17 +106,43 @@ namespace PanelApp
         public static string DoneText => S(
             "• Panel Windows açılınca arka planda kendiliğinden çalışır.\n" +
             "• Sağ alttaki simgeden paneli açabilir, yeniden başlatabilir ya da durdurabilirsiniz.\n" +
-            "• Terminal sayfasında Claude ilk açılışta giriş ister: \"Claude account with subscription\" seçin.",
+            "• Terminal sayfasında Claude ilk açılışta giriş ister: \"Claude account with subscription\" seçin.\n" +
+            "• Başka bir hesabın da terminali kullanması için: sağ alttaki simge → \"Başka hesaba terminal aç\".",
             "• The panel starts in the background when Windows starts.\n" +
             "• Use the icon at the bottom right to open, restart or stop it.\n" +
-            "• On the Terminal page Claude asks you to sign in the first time: choose \"Claude account with subscription\".");
+            "• On the Terminal page Claude asks you to sign in the first time: choose \"Claude account with subscription\".\n" +
+            "• To give another account the terminal: the icon at the bottom right → \"Terminal for another account\".");
         public static string OpenPanel => S("Paneli aç", "Open panel");
+
+        // Terminal for another account
+        public static string TermTitle => S("Başka bir hesaba terminal aç", "Open the terminal for another account");
+        public static string TermText => S(
+            "Panelde oluşturduğunuz başka bir hesabın da Claude terminalini kullanabilmesi için o hesabın e-postasını ve şifresini girin. Hesabın kendi terminal oturumu ve proje klasörleri olur.",
+            "Enter the e-mail and password of another panel account so it can use the Claude terminal too. It gets its own terminal session and project folders.");
+        public static string TermSeparate => S("Bu hesap ayrı bir Claude girişi kullansın", "This account uses its own Claude login");
+        public static string TermSeparateHint => S(
+            "Örneğin ikinci bir Claude aboneliği. Seçmezseniz ilk hesabınızın Claude girişi kullanılır.",
+            "For example a second Claude subscription. Otherwise the first account's Claude login is used.");
+        public static string TermButton => S("Terminali aç", "Open terminal");
+        public static string TermNoPassword => S("Hesabın şifresini yazın.", "Enter the account's password.");
+        public static string TermSigninFailed => S(
+            "Bu e-posta ve şifreyle giriş yapılamadı. Hesabın Kullanıcı Yönetimi'nde var olduğunu ve şifreyi kontrol edin.",
+            "Could not sign in with this e-mail and password. Check that the account exists (Manage users) and the password.");
+        public static string TermFailed => S("Terminal açılamadı.", "The terminal could not be opened.");
+        public static string TermSeeLog => S("Ayrıntılar günlük kayıtlarında.", "Details are in the log files.");
+        public static string TermDone => S(
+            "Tamam. O hesapta sayfayı yenileyin; Terminal açılır.",
+            "Done. Reload the page in that account; the Terminal opens.");
+        public static string TermDoneSeparate => S(
+            "Tamam. O hesapta sayfayı yenileyin; Terminal açılır. Claude ilk açılışta bu hesap için ayrıca giriş isteyecek.",
+            "Done. Reload the page in that account; the Terminal opens. Claude asks this account to sign in the first time.");
 
         // Tray
         public static string TrayOpen => S("Paneli aç", "Open panel");
         public static string TrayTerminal => S("Terminali aç", "Open terminal");
         public static string TrayRestart => S("Yeniden başlat", "Restart");
         public static string TrayCheck => S("Kurulumu denetle", "Check setup");
+        public static string TrayAddTerminal => S("Başka hesaba terminal aç…", "Terminal for another account…");
         public static string TrayShell => S("Linux komut satırı", "Linux command line");
         public static string TrayLogs => S("Günlük kayıtları", "Log files");
         public static string TrayAutostart => S("Windows açılınca başlat", "Start with Windows");

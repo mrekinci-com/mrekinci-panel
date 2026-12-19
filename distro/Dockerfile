@@ -59,7 +59,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY --from=tools /out/opt/panel /opt/panel
 COPY --from=build /opt/panel/app /opt/panel/app
 COPY host/terminal /opt/panel/host/terminal
-COPY host/tmux.conf host/backup.sh host/common.sh host/first-account.py /opt/panel/host/
+COPY host/tmux.conf host/backup.sh host/common.sh host/first-account.py host/terminal-account.py /opt/panel/host/
 COPY distro/rootfs/ /
 COPY VERSION /opt/panel/VERSION
 RUN install -m 644 /opt/panel/etc/wsl.conf /etc/wsl.conf \

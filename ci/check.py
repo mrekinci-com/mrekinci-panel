@@ -4,6 +4,7 @@ command. Standard library only."""
 import base64, hashlib, http.cookiejar, json, os, socket, subprocess, sys, time, urllib.request
 
 port = os.environ.get("PANEL_PORT", "9292")
+SESSION = os.environ.get("PANEL_SESSION", "claude-ana")  # tmux session of the account's workspace
 base = f"http://127.0.0.1:{port}"
 H = {"Host": f"localhost:{port}", "Origin": f"http://localhost:{port}"}
 jar = http.cookiejar.CookieJar()
@@ -56,11 +57,11 @@ s.sendall(frame(json.dumps({"AuthToken": "", "columns": 100, "rows": 30}).encode
 deadline = time.time() + 30
 session = False
 while time.time() < deadline:
-    if subprocess.run(["tmux", "has-session", "-t", "claude-ana"], capture_output=True).returncode == 0:
+    if subprocess.run(["tmux", "has-session", "-t", SESSION], capture_output=True).returncode == 0:
         session = True
         break
     time.sleep(1)
-ok(session, "terminal connection started the tmux session claude-ana (launch.sh + tududi resolve)")
+ok(session, f"terminal connection started the tmux session {SESSION} (launch.sh + tududi resolve)")
 s.close()
 
 env = {**os.environ, "PATH": os.path.expanduser("~/.local/bin") + ":" + os.environ["PATH"]}
