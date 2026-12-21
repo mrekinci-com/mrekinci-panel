@@ -400,7 +400,7 @@ export const TerminalToolbar: React.FC<ToolbarProps> = ({
                     <input
                         ref={fileRef}
                         type="file"
-                        accept=".zip,application/zip,application/x-zip-compressed,.md,.markdown,text/markdown"
+                        accept=".zip,application/zip,application/x-zip-compressed,.md,.markdown,text/markdown,.html,.htm,text/html"
                         multiple
                         hidden
                         aria-label={t('projects.claudeTerminal.selectFiles', 'Select ZIP or Markdown files')}

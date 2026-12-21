@@ -87,7 +87,7 @@ const PIECE_BYTES = 32 * 1024 * 1024;
 // Only a plain absolute path to a server-named upload may be typed into the
 // terminal; anything else (control characters, line breaks) is rejected.
 const UPLOAD_PATH =
-    /^\/[A-Za-z0-9._/-]+\/\d{8}-\d{6}-[a-f0-9]{8}(?:-[A-Za-z0-9_-]{1,40})?\.(png|jpg|gif|webp|zip|md)$/;
+    /^\/[A-Za-z0-9._/-]+\/\d{8}-\d{6}-[a-f0-9]{8}(?:-[A-Za-z0-9_-]{1,40})?\.(png|jpg|gif|webp|zip|md|html)$/;
 class TerminalUploadError extends Error {}
 
 function randomUploadId(): string {
@@ -141,11 +141,13 @@ const isImage = (file: File) =>
     (!file.type && /\.(png|jpe?g|gif|webp)$/i.test(file.name));
 const ZIP_TYPES = ['application/zip', 'application/x-zip-compressed'];
 // ZIP archives (2026-11-19) go to their own upload route.
-// Markdown notes (2026-11-30) use the same route; the server checks the content.
+// Markdown notes (2026-11-30) and HTML pages (2026-12-21) use the same route;
+// the server checks the content.
 const isArchive = (file: File) =>
     ZIP_TYPES.includes(file.type) ||
     file.type === 'text/markdown' ||
-    /\.(zip|md|markdown)$/i.test(file.name);
+    file.type === 'text/html' ||
+    /\.(zip|md|markdown|html?)$/i.test(file.name);
 const isUploadable = (file: File) => isImage(file) || isArchive(file);
 
 function clipboardImages(data: DataTransfer | null): File[] {
@@ -196,7 +198,7 @@ export function useClaudeTerminalBridge(
                 return message('fileTooLarge', 'File must be 50 MB or smaller.');
             }
             if (archive && statusCode === 415) {
-                return message('fileType', 'Only ZIP or Markdown (.md) files can be added.');
+                return message('fileType', 'Only ZIP, Markdown (.md) or HTML (.html) files can be added.');
             }
             if (archive && ![401, 403, 404].includes(statusCode)) {
                 return message(
@@ -366,7 +368,8 @@ export function useClaudeTerminalBridge(
                         (!item.type ||
                             item.type.startsWith('image/') ||
                             ZIP_TYPES.includes(item.type) ||
-                            item.type === 'text/markdown')
+                            item.type === 'text/markdown' ||
+                            item.type === 'text/html')
                 )
             ) {
                 event.preventDefault();

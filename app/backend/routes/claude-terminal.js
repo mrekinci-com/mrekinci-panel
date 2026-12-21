@@ -59,7 +59,7 @@ function maxArchiveBytes(user) {
 }
 
 const uploadNamePattern =
-    /^\d{8}-\d{6}-[a-f0-9]{8}(?:-[A-Za-z0-9_-]{1,40})?\.(png|jpg|gif|webp|zip|md)$/;
+    /^\d{8}-\d{6}-[a-f0-9]{8}(?:-[A-Za-z0-9_-]{1,40})?\.(png|jpg|gif|webp|zip|md|html)$/;
 
 function isZipArchive(bytes) {
     if (bytes.length < 4 || bytes.subarray(0, 2).toString('latin1') !== 'PK') {
@@ -83,6 +83,15 @@ function isMarkdownText(bytes, originalName) {
     }
 }
 
+// HTML pages (2026-12-21): accepted only with a .html/.htm name, at most 20 MB
+// and no NUL bytes (any 8-bit encoding: saved pages are often not UTF-8);
+// stored as .html for Claude to read, never served or rendered here.
+const MAX_HTML_BYTES = 20 * 1024 * 1024;
+function isHtmlText(bytes, originalName) {
+    if (!/\.html?$/i.test(String(originalName || ''))) return false;
+    return bytes.length <= MAX_HTML_BYTES && !bytes.includes(0);
+}
+
 // The original name helps Claude tell files apart; only safe ASCII survives,
 // because the stored path is typed into the terminal.
 function safeNameSlug(originalName, isUtf8 = false) {
@@ -93,7 +102,7 @@ function safeNameSlug(originalName, isUtf8 = false) {
     if (!isUtf8 && !decoded.includes('\uFFFD')) name = decoded;
     const base = path
         .basename(name)
-        .replace(/\.(zip|md|markdown)$/i, '')
+        .replace(/\.(zip|md|markdown|html?)$/i, '')
         .normalize('NFKD')
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/ı/g, 'i')
@@ -305,6 +314,7 @@ router.post('/claude-terminal/upload-file', async (req, res, next) => {
             let ext = null;
             if (isZipArchive(req.file.buffer)) ext = 'zip';
             else if (isMarkdownText(req.file.buffer, req.file.originalname)) ext = 'md';
+            else if (isHtmlText(req.file.buffer, req.file.originalname)) ext = 'html';
             if (!ext) {
                 return res.status(415).json({ error: 'Unsupported file type' });
             }
@@ -422,11 +432,10 @@ router.post('/claude-terminal/upload-file/chunk', async (req, res, next) => {
                     await reader.close();
                 }
                 if (isZipArchive(head)) ext = 'zip';
-                else if (
-                    size <= MAX_MARKDOWN_BYTES &&
-                    isMarkdownText(await fs.readFile(part), originalName)
-                ) {
-                    ext = 'md';
+                else if (size <= MAX_HTML_BYTES) {
+                    const text = await fs.readFile(part);
+                    if (size <= MAX_MARKDOWN_BYTES && isMarkdownText(text, originalName)) ext = 'md';
+                    else if (isHtmlText(text, originalName)) ext = 'html';
                 }
                 if (!ext) {
                     await fs.unlink(part).catch(() => {});

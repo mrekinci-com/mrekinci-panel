@@ -129,4 +129,23 @@ describe('Claude terminal Markdown upload', () => {
         expect((await send(Buffer.alloc(5 * 1024 * 1024 + 1, 0x61), 'big.md')).status).toBe(415);
         expect(fs.readdirSync(dir)).toEqual([]);
     });
+
+    it('stores .html/.htm pages (any 8-bit encoding) as .html', async () => {
+        const page = Buffer.from('<!doctype html><title>Rapor</title><p>Şirket — çğüöı</p>', 'utf8');
+        const response = await send(page, 'Hisse Raporu.html');
+        expect(response.status).toBe(200);
+        expect(response.body.path).toMatch(/^\/host\/claude-uploads\/\d{8}-\d{6}-[a-f0-9]{8}-Hisse-Raporu\.html$/);
+        expect(fs.readFileSync(path.join(dir, path.basename(response.body.path)))).toEqual(page);
+        // A page saved in windows-1254 is not UTF-8 but still text.
+        const legacy = await send(Buffer.from([0x3c, 0x70, 0x3e, 0xfe, 0xf0, 0xfd, 0x3c, 0x2f, 0x70, 0x3e]), 'eski.htm');
+        expect(legacy.status).toBe(200);
+        expect(legacy.body.path).toMatch(/-eski\.html$/);
+    });
+
+    it('rejects HTML with NUL bytes, other names and pages over 20 MB', async () => {
+        expect((await send(Buffer.from([0x3c, 0x00, 0x3e]), 'nul.html')).status).toBe(415);
+        expect((await send(Buffer.from('<p>x</p>'), 'page.svg')).status).toBe(415);
+        expect((await send(Buffer.alloc(20 * 1024 * 1024 + 1, 0x61), 'big.html')).status).toBe(415);
+        expect(fs.readdirSync(dir)).toEqual([]);
+    });
 });

@@ -278,6 +278,18 @@ describe('useClaudeTerminalBridge ZIP files (2026-11-19)', () => {
         expect(screen.getByRole('status')).toHaveTextContent('File added');
     });
 
+    it('sends a dropped HTML page to the file route and types its path (2026-12-21)', async () => {
+        (global.fetch as jest.Mock).mockResolvedValue({ ok: true, json: async () => ({ path: '/host/20261221-120000-0000000c-Rapor.html' }) });
+        render(<Harness />);
+        const { term } = bind();
+        const file = new File(['<p>x</p>'], 'Rapor.html', { type: 'text/html' });
+        expect(drop(screen.getByTestId('drop-zone'), [file]).defaultPrevented).toBe(true);
+        await waitFor(() => expect(term.paste).toHaveBeenCalledWith('/host/20261221-120000-0000000c-Rapor.html '));
+        const [url, options] = (global.fetch as jest.Mock).mock.calls[0];
+        expect(url).toBe('/api/claude-terminal/upload-file');
+        expect(options.body.get('file')).toBe(file);
+    });
+
     // 2026-12-17: over 50 MB the file goes in pieces and the server decides the
     // account's limit; a refusal shows the size the server reports.
     it('sends ZIPs over 50 MB in pieces and shows the server limit; never types an unexpected path', async () => {
@@ -322,6 +334,6 @@ describe('useClaudeTerminalBridge ZIP files (2026-11-19)', () => {
         render(<Harness />);
         bind();
         drop(screen.getByTestId('drop-zone'), [zip()]);
-        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Only ZIP or Markdown (.md) files'));
+        await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Only ZIP, Markdown (.md) or HTML (.html) files'));
     });
 });

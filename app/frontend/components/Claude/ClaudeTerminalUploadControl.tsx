@@ -46,7 +46,7 @@ const ClaudeTerminalUploadControl: React.FC<Props> = ({
             <input
                 ref={fileInputRef}
                 type="file"
-                accept=".zip,application/zip,application/x-zip-compressed,.md,.markdown,text/markdown"
+                accept=".zip,application/zip,application/x-zip-compressed,.md,.markdown,text/markdown,.html,.htm,text/html"
                 multiple
                 hidden
                 aria-label={t('projects.claudeTerminal.selectFiles', 'Select ZIP or Markdown files')}
@@ -59,7 +59,7 @@ const ClaudeTerminalUploadControl: React.FC<Props> = ({
                 type="button"
                 disabled={isUploading}
                 onClick={() => fileInputRef.current?.click()}
-                title={t('projects.claudeTerminal.addFileHint', 'ZIP (up to 50 MB) or Markdown .md (up to 5 MB)')}
+                title={t('projects.claudeTerminal.addFileHint', 'ZIP (up to 50 MB), Markdown .md (up to 5 MB) or HTML .html (up to 20 MB)')}
                 className="text-xs text-blue-600 dark:text-blue-400 hover:underline disabled:opacity-50"
             >
                 {t('projects.claudeTerminal.addFile', 'Add file')}
