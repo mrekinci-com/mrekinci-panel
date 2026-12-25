@@ -41,7 +41,23 @@ case "${1:-}" in
     valid_name "${2:-}"
     # 2026-12-17: 'by' runs on its own in a separate terminal (~/.claude-by); its refresh
     # token rotates there, so the saved copy is stale and must not be loaded here as well.
-    [[ -e "$HOME/.claude-$2/.credentials.json" ]] && { echo "'$2' hesabı ayrı bir terminalde çalışıyor ($HOME/.claude-$2); ana terminale geçirilemez." >&2; exit 2; }
+    # Blocked only while that folder is signed in to the same account (2026-12-25: a folder named
+    # after the account may since have been signed in to another one).
+    if [[ -e "$HOME/.claude-$2/.credentials.json" && -s "$store/$2.account.json" ]] && python3 - "$HOME/.claude-$2/.claude.json" "$store/$2.account.json" <<'PY'
+import json, sys
+def mail(path, nested):
+    try:
+        d = json.load(open(path))
+    except (OSError, ValueError):
+        return None
+    d = d.get('oauthAccount') or {} if nested else d.get('oauthAccount', d)
+    return (d.get('emailAddress') or '').lower() or None
+there, saved = mail(sys.argv[1], True), mail(sys.argv[2], False)
+sys.exit(0 if there is None or there == saved else 1)
+PY
+    then
+      echo "'$2' hesabı ayrı bir terminalde çalışıyor ($HOME/.claude-$2); ana terminale geçirilemez." >&2; exit 2
+    fi
     [[ -s "$store/$2.credentials.json" ]] || { echo "'$2' kayıtlı değil. O hesapla /login yapıp 'claude-hesap kaydet $2' çalıştırın." >&2; exit 2; }
     current=$(cat "$store/active" 2>/dev/null || true)
     [[ -n "$current" ]] && save "$current" >/dev/null   # keep the newest refresh token
